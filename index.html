@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SLR Dashboard: Agile at Scale in Financial Institutions</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>body{background:#f1f5f9;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#0f172a}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+tbody tr{cursor:pointer}tbody tr:hover{background:#eef2ff}</style></head>
+<body>
+<header class="bg-slate-900 text-white">
+ <div class="max-w-7xl mx-auto px-5 py-8">
+  <p class="text-indigo-300 text-sm">Systematic Literature Review · Business Informatics</p>
+  <h1 class="text-2xl md:text-3xl font-semibold mt-1">Agile product development at scale in financial institutions</h1>
+  <div class="mt-4 bg-slate-800 rounded-lg p-4 max-w-3xl"><span class="text-emerald-300 font-medium">Research question. </span>What does the literature recommend for structuring and running agile product development at scale in financial institutions?</div>
+ </div></header>
+
+<main class="max-w-7xl mx-auto px-5 py-6 space-y-8">
+<section class="grid grid-cols-2 md:grid-cols-4 gap-4" id="kpis"></section>
+
+<section class="grid lg:grid-cols-3 gap-4">
+ <div class="bg-white rounded-xl shadow-sm p-4"><h2 class="font-semibold mb-2">Publications by year</h2><div class="h-64"><canvas id="cYear"></canvas></div></div>
+ <div class="bg-white rounded-xl shadow-sm p-4"><div class="flex justify-between items-center mb-2"><h2 class="font-semibold">Methodology / sample</h2>
+  <select id="mode" class="text-sm border border-slate-300 rounded px-2 py-1"><option value="m">Study design</option><option value="i">Interviews per study</option></select></div>
+  <div class="h-64"><canvas id="cMeth"></canvas></div></div>
+ <div class="bg-white rounded-xl shadow-sm p-4"><h2 class="font-semibold mb-2">PRISMA screening funnel</h2><div class="h-64"><canvas id="cPrisma"></canvas></div></div>
+</section>
+
+<section class="bg-white rounded-xl shadow-sm p-4">
+ <h2 class="font-semibold">Search strategy (Scopus)</h2>
+ <p class="text-xs text-slate-600 mt-2 font-mono leading-relaxed break-words">("agile" OR "agility" OR "scrum" OR "SAFe" OR "scaled agile" OR "lean software development" OR "DevOps" OR "spotify model" OR "squad*" OR "agile transformation*") AND ("large-scale" OR "at scale" OR "scal*" OR "enterprise" OR "large organi?ation*" OR "portfolio" OR "multi-team" OR "coordinat*" OR "organi?ational structure*") AND ("product development" OR "product management" OR "product owner*" OR "software development" OR "IT delivery" OR "digital product*" OR "value stream*") AND ("bank*" OR "banking" OR "financial institution*" OR "financial service*" OR "financial sector" OR "fintech" OR "insurance" OR "credit union*")</p>
+</section>
+
+<section class="bg-white rounded-xl shadow-sm p-4">
+ <div class="flex flex-wrap gap-3 items-center justify-between mb-3">
+  <h2 class="font-semibold">Literature matrix <span class="text-sm font-normal text-slate-500">(click a row to open the DOI)</span></h2>
+  <div class="flex gap-2"><input id="q" type="search" placeholder="Search papers…" class="border border-slate-300 rounded px-3 py-1.5 text-sm w-56">
+  <select id="f" class="border border-slate-300 rounded px-2 py-1.5 text-sm"><option value="">All designs</option></select></div></div>
+ <div class="overflow-x-auto"><table class="w-full text-sm text-left min-w-[1100px]">
+  <thead class="bg-slate-100 text-slate-700"><tr>
+   <th class="p-2">Author &amp; year</th><th class="p-2">Data basis</th><th class="p-2">Framework &amp; structuring</th><th class="p-2">Running agile at scale</th><th class="p-2">Findings</th><th class="p-2">Recommendations</th><th class="p-2">Key quantitative findings</th></tr></thead>
+  <tbody id="tb" class="divide-y divide-slate-200 align-top"></tbody></table></div>
+ <p id="empty" class="hidden text-sm text-slate-500 p-3">No papers match.</p>
+</section>
+
+<section class="space-y-4">
+ <h2 class="text-xl font-semibold">Synthesis &amp; research gaps</h2>
+ <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-indigo-600"><h3 class="font-semibold mb-2">Synthesis</h3>
+  <p class="leading-relaxed text-slate-700 max-w-4xl">Financial institutions should align their organizational structures and Agile Release Trains with end-to-end value streams rather than with traditional departmental silos. The cultural divide between business strategy and development teams can be bridged through the deployment of agile coaches, shared OKRs, and joint forums across commercial and IT units. Operational and management bottlenecks can be prevented by decentralizing technical governance to squad-level Architecture Owners and granting teams decision-making authority. Institutions should also support heterogeneous method tailoring by allowing autonomous squads to choose Scrum or Kanban according to their specific innovation or execution goals.</p></div>
+ <div class="grid lg:grid-cols-3 gap-4" id="gaps"></div>
+</section>
+
+<section class="bg-white rounded-xl shadow-sm">
+ <button id="bt" class="w-full flex justify-between items-center p-4 font-semibold text-left" aria-expanded="false"><span>APA 7th bibliography</span><span id="ar">+</span></button>
+ <ol id="bib" class="hidden px-8 pb-5 space-y-3 text-sm list-none"></ol>
+</section>
+</main>
+<footer class="text-center text-xs text-slate-500 pb-8">Data: Scopus · Zotero · Elicit · NotebookLM · Paperpal</footer>
+
+<script>
+const P=[
+{a:"Gogichaty et al., 2023",y:2023,d:"Action research / case study",doi:"10.1109/ACCESS.2023.3234424",n:15,
+ data:"3-month case study at AK Bars Digital Technologies (bank IT spin-off, Russia): 15 semi-structured interviews, issue-tracker bug data, app-store ratings, velocity and prediction-accuracy metrics.",
+ fw:"SAFe evaluated via Goal-Question-Metric modeling, Business Agility Self-Assessment, Agile Maturity Matrices and systemic analysis.",
+ run:"12 product and 2 service teams tightly integrated with the bank; vertical portfolio/stream governance under a hierarchical functional structure; middle-management friction and limited team decision authority.",
+ find:"SAFe stabilized bug resolution and improved app ratings, but systemic analysis found schismogenesis between business and development, unaligned KPIs and lack of cross-functional autonomy.",
+ rec:"Use GQM and systemic analysis for agility audits; align business metrics with team responsibilities; delegate strategic and product decisions to development teams.",
+ q:"Mean app rating rose from 3.29 to 4.60 (median 4 to 5, p < 10^-70). Bug discovery/fix differential stabilized post-2019. Only 1 team reached 100% planning accuracy over 3 sprints."},
+{a:"Olsen et al., 2024",y:2024,d:"Qualitative case study",doi:"10.1007/978-3-031-48550-3_16",n:13,
+ data:"Qualitative case study at a Nordic fintech (\"SoftCo\"): 13 in-depth interviews (avg. 1 hour), internal documentation, Slack analytics.",
+ fw:"In-house agile model run by product/tech teams, combined with OKRs and cross-functional forums/guilds.",
+ run:"25 product development teams (~300 staff) with high autonomy; commercial units kept separate, undocumented processes.",
+ find:"Six contrasting perspectives on Business Development caused role ambiguity; \"us versus them\" mentality; agile embraced mainly by software teams.",
+ rec:"Define Business Development enterprise-wide; deploy agile coaches to commercial units; use OKRs and joint forums for alignment.",
+ q:"25 teams, ~300 personnel; 1,600+ Slack channels, 243,000+ messages/month (40% public, 40% direct, 20% private)."},
+{a:"Putta et al., 2024",y:2024,d:"Qualitative case study",doi:"10.1007/s10664-023-10420-w",n:24,
+ data:"Exploratory case study at PFA (Danish pension and insurance corporation): 24 interviews with 27 interviewees plus a 15-person feedback session.",
+ fw:"Essential SAFe: 4 Agile Release Trains, 4 Prioritization Councils, 7 Portfolios, 2 Software Centers, Competence Centers, 6 CoEs.",
+ run:"32 teams (~300 of 1,300 staff) in Denmark and Poland; top-down stepwise transformation with pilot ARTs, SAFe training, \"Scrum Tours\" and coaching.",
+ find:"17 motives, 13 benefits and 16 challenges. Key impediments: ARTs formed around old silos, diminished project-manager role, meeting fatigue.",
+ rec:"Align ARTs with end-to-end value streams; give foundational agile/lean training; define transition paths for project managers; remove parallel legacy project structures.",
+ q:"Delivery lead time fell from 18 to 3 months; 70% predictability (95% story points completed); ART satisfaction 9/10; targets of 50% productivity and 40% efficiency gains."},
+{a:"Salameh & Bass, 2020a",y:2020,d:"Longitudinal embedded case study",doi:"10.1145/3383219.3383251",n:14,
+ data:"21-month embedded case study in a multinational FinTech: 14 interviews (~50 min), direct observation of ceremonies, Glaserian Grounded Theory.",
+ fw:"Spotify Model tailored via \"Heterogeneous Tailoring\": autonomous squads, alignment repositories, adaptive matrix (Squads, Chapters), mission-based strategies.",
+ run:"Offshore FinTech program with 6 autonomous squads; squads chose Scrum, Kanban, Scrumban or Lean Startup by mission type.",
+ find:"Squad-level method autonomy boosted creativity and productivity but made cross-squad quality/velocity evaluation and architectural governance difficult.",
+ rec:"Let squads select methods suited to their mission while aligning on shared goals; use informal knowledge-sharing forums instead of Guilds below 100 developers.",
+ q:"6 squads; firm of ~650 employees in 60 markets, ~€60B/year; squad milestones under 1 year, renegotiated quarterly."},
+{a:"Salameh & Bass, 2020b",y:2020,d:"Action / intervention case study",doi:"10.1007/978-3-030-58858-8_24",n:6,
+ data:"9-week embedded intervention in a multinational FinTech: 23 observed ceremonies and 6 interviews (~50 min) across 1 squad and 2 Chapters.",
+ fw:"Spotify Model plus Agile Architectural Governance: squad-level Architecture Owners, Enterprise Architect leading a virtual Architecture Squad, 6-step Kanban change process.",
+ run:"Offshore project with 6 squads (<100 developers); moved from centralized architect bottlenecks to decentralized architectural governance.",
+ find:"Centralized architecture decisions created release bottlenecks; the framework decentralized decisions, aligned technical choices, resolved conflicting designs and improved quality.",
+ rec:"Devolve operational architecture decisions to Architecture Owners; refocus the chief Architect on enterprise alignment; run Kanban-driven impact analysis and spikes before sprint planning.",
+ q:"23 ceremonies over 9 weeks; ~€60B/year across 60 markets; ~650 employees; 6 squads (<100 personnel)."},
+{a:"Tkalich et al., 2025",y:2025,d:"Qualitative interview survey",doi:"10.1145/3756681.3757027",n:17,
+ data:"Two Nordic fintechs (SpareBank 1 Utvikling, Gjensidige): 17 interviews across 9 teams; Strode's dependency taxonomy and qualitative coding.",
+ fw:"Continuous Software Engineering with CI/CD and DevOps; product areas (SB1U: 60 teams) and Spotify-model scaling (Gjensidige).",
+ run:"High-cadence delivery (multiple releases per day to bi-weekly); autonomous cross-functional teams with technical, organizational and external dependencies.",
+ find:"Intra-team dependencies cause minimal delay; bottlenecks sit at interfaces with support functions (legal, business development, databases, core systems) and external suppliers.",
+ rec:"Streamline interfaces with support functions and suppliers beyond intra-team practices; modernize or encapsulate monolithic legacy core systems.",
+ q:"4–8 releases/day (SB1U Team A1) to bi-weekly; one database row edit took 1.5 months of negotiation; supplier changes delayed 1 week to 3 months."},
+{a:"Van Der Heijden et al., 2018",y:2018,d:"Qualitative case study",doi:"10.1145/3239235.3267426",n:10,
+ data:"Rabobank IT Wholesale & International: 10 interviews across 5 agile teams; Cooperative Method Development and open card sorting.",
+ fw:"Large-scale agile with team-level tailoring (Scrum, Kanban, XP); security governed by external Information Security Officers.",
+ run:">50 critical wholesale banking applications; multi-team environment aligned with non-agile departments and security management.",
+ find:"Three security challenges: aligning objectives in a distributed setting, shared understanding of roles, low-overhead security testing tools; also budget/time pressure and conflicting ISO requirements.",
+ rec:"Embed ISOs within agile teams; central online hub for secure-coding guidance; role-specific security education and automated low-overhead testing.",
+ q:"10 interviews, 5 teams, >50 critical banking applications."}];
+const apa=[
+"Gogichaty, M., Ivanov, V., Kruglov, A., Pedrycz, W., Samatova, A., Succi, G., & Valeev, R. (2023). A systemic approach to evaluating the organizational agility in large-scale companies. <i>IEEE Access, 11</i>, 3307–3323.|10.1109/ACCESS.2023.3234424",
+"Olsen, J. O., Stray, V., & Moe, N. B. (2024). Business development in large-scale agile software development: Barriers and enablers. <i>Lecture Notes in Business Information Processing, 489</i>, 161–170. Springer.|10.1007/978-3-031-48550-3_16",
+"Putta, A., Paasivaara, M., & Lassenius, C. (2024). SAFe transformation in a large financial corporation. <i>Empirical Software Engineering, 29</i>(1).|10.1007/s10664-023-10420-w",
+"Salameh, A., & Bass, J. M. (2020a). Heterogeneous tailoring approach using the Spotify model. <i>ACM International Conference Proceeding Series</i>, 293–298. Association for Computing Machinery.|10.1145/3383219.3383251",
+"Salameh, A., & Bass, J. M. (2020b). Spotify tailoring for architectural governance. <i>Lecture Notes in Business Information Processing, 396</i>, 236–244. Springer.|10.1007/978-3-030-58858-8_24",
+"Tkalich, A., Klotins, E., & Moe, N. (2025). Identifying critical dependencies in large-scale continuous software engineering. <i>Proceedings of the 29th International Conference on Evaluation and Assessment in Software Engineering (EASE 2025)</i>, 690–695. Association for Computing Machinery.|10.1145/3756681.3757027",
+"Van Der Heijden, A., Broasca, C., & Serebrenik, A. (2018). An empirical perspective on security challenges in large-scale agile software development. <i>International Symposium on Empirical Software Engineering and Measurement</i>. IEEE Computer Society.|10.1145/3239235.3267426"];
+const gaps=[
+["Gap 1 · Non-IT commercial units and support functions","Olsen et al. (2024) find commercial departments run separate, undocumented processes and call for tailored frameworks, shared goals (OKRs) and cross-departmental processes. Tkalich et al. (2025) show scaled frameworks do not address coordination with legal, compliance and business planning. Gogichaty et al. (2023) report schismogenesis driven by mistrust and unaligned KPIs.","Untested: studies cover IT units and tech spin-offs only. Coaching, OKR alignment and joint fora have not been validated in non-IT knowledge work or executive decision-making."],
+["Gap 2 · Objective metrics for scaling frameworks","Putta et al. (2024) note the lack of hard before/after data on lead time, flexibility or productivity. Salameh & Bass (2020a, 2020b) show that heterogeneous squad workflows make cross-squad quality and velocity hard to compare. Gogichaty et al. (2023) find misaligned measurement systems and a need for automated, non-invasive metric collection.","Untested: quantitative metrics exist only for IT pipelines and issue trackers. No validated frameworks quantify ROI, business agility or governance efficiency beyond IT."],
+["Gap 3 · Value-stream ARTs and architecture governance on legacy monoliths","Putta et al. (2024) call identifying value streams and decoupling legacy systems a critical unsolved challenge. Salameh & Bass (2020b) call for research on decentralized governance beyond 100 developers. Van Der Heijden et al. (2018) and Tkalich et al. (2025) flag ISOs and external core-system suppliers as friction points.","Untested: models were tested only in IT groups and banking backends (PFA, Rabobank, Gjensidige). Under annual budgeting and project-based governance, ART mapping may collapse back into silos."]];
+
+const kp=[["106","Initial records retrieved (Scopus)","text-indigo-700"],["98","Unique after Zotero deduplication","text-slate-800"],["98","Screened in Elicit","text-slate-800"],["7","Full-text PDFs analyzed in NotebookLM","text-emerald-700"]];
+document.getElementById("kpis").innerHTML=kp.map(k=>`<div class="bg-white rounded-xl shadow-sm p-4"><div class="text-4xl font-semibold ${k[2]}">${k[0]}</div><div class="text-sm text-slate-600 mt-1">${k[1]}</div></div>`).join("");
+
+const ind="#4f46e5",em="#059669",sl="#475569",pal=[ind,em,sl,"#818cf8","#34d399","#94a3b8","#6366f1"];
+const yrs={};P.forEach(p=>yrs[p.y]=(yrs[p.y]||0)+1);
+const ys=Object.keys(yrs).sort();
+new Chart(cYear,{type:"bar",data:{labels:ys,datasets:[{label:"Papers",data:ys.map(y=>yrs[y]),backgroundColor:ind,borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}});
+const designs={};P.forEach(p=>designs[p.d]=(designs[p.d]||0)+1);
+const mc=new Chart(cMeth,{type:"doughnut",data:{labels:[],datasets:[{data:[],backgroundColor:pal}]},options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{boxWidth:10,font:{size:11}}}}}});
+function setM(){const m=document.getElementById("mode").value;
+ if(m==="m"){mc.data.labels=Object.keys(designs);mc.data.datasets[0].data=Object.values(designs)}
+ else{mc.data.labels=P.map(p=>p.a);mc.data.datasets[0].data=P.map(p=>p.n)}mc.update()}
+mode.onchange=setM;setM();
+new Chart(cPrisma,{type:"bar",data:{labels:["Records retrieved","After deduplication","Screened (Elicit)","Full text (NotebookLM)"],datasets:[{data:[106,98,98,7],backgroundColor:[sl,ind,"#6366f1",em],borderRadius:4}]},options:{indexAxis:"y",maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}}});
+
+const f=document.getElementById("f");
+Object.keys(designs).forEach(d=>f.add(new Option(d,d)));
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function draw(){const q=document.getElementById("q").value.toLowerCase(),fd=f.value;
+ const rows=P.filter(p=>(!fd||p.d===fd)&&(!q||JSON.stringify(p).toLowerCase().includes(q)));
+ document.getElementById("tb").innerHTML=rows.map(p=>`<tr data-doi="${p.doi}" title="Open DOI">
+  <td class="p-2 font-medium text-indigo-700 whitespace-nowrap">${p.a}<div class="text-xs text-slate-500 font-normal whitespace-normal">${p.d}</div></td>
+  ${[p.data,p.fw,p.run,p.find,p.rec,p.q].map(t=>`<td class="p-2 text-slate-700 min-w-[170px]">${esc(t)}</td>`).join("")}</tr>`).join("");
+ document.getElementById("empty").classList.toggle("hidden",rows.length>0)}
+document.getElementById("tb").onclick=e=>{const r=e.target.closest("tr");if(r)window.open("https://doi.org/"+r.dataset.doi,"_blank","noopener")};
+q.oninput=draw;f.onchange=draw;draw();
+
+document.getElementById("gaps").innerHTML=gaps.map(g=>`<div class="bg-white rounded-xl shadow-sm p-5"><h3 class="font-semibold text-slate-900">${g[0]}</h3><p class="text-sm text-slate-700 mt-2 leading-relaxed">${g[1]}</p><p class="text-sm mt-3 p-3 rounded bg-emerald-50 text-emerald-900 leading-relaxed">${g[2]}</p></div>`).join("");
+document.getElementById("bib").innerHTML=apa.map(s=>{const[t,d]=s.split("|");return `<li class="pl-8 -indent-8 leading-relaxed">${t} <a class="text-indigo-700 underline break-all" target="_blank" rel="noopener" href="https://doi.org/${d}">https://doi.org/${d}</a></li>`}).join("");
+bt.onclick=()=>{const o=bib.classList.toggle("hidden");bt.setAttribute("aria-expanded",!o);ar.textContent=o?"+":"−"};
+</script></body></html>
